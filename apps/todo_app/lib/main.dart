@@ -27,11 +27,17 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   List<Todo> todoList = [];
-  String titleText = '';
+  final titleTextController = TextEditingController();
+
+  @override
+  void dispose() {
+    titleTextController.dispose();
+    super.dispose();
+  }
 
   void changeTitle(String text) {
     setState(() {
-      titleText = text;
+      titleTextController.text = text;
     });
   }
 
@@ -46,16 +52,17 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void addTodo() {
-    if (titleText.isEmpty) return;
-    final todo = Todo(titleText, false);
+    if (titleTextController.text.trim().isEmpty) return;
+    final todo = Todo(titleTextController.text.trim(), false);
     setState(() {
       todoList = [...todoList, todo];
     });
+    titleTextController.clear();
   }
 
-  void deleteTodo(Todo todo) {
+  void deleteTodo(int index) {
     setState(() {
-      todoList.remove(todo);
+      todoList.removeAt(index);
     });
   }
 
@@ -76,6 +83,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: TextField(
+                    controller: titleTextController,
                     onChanged: (value) => changeTitle(value),
                   ),
                 ),
@@ -110,18 +118,14 @@ class _MyHomePageState extends State<MyHomePage> {
                                   : Icons.check_box_outline_blank,
                             ),
                           ),
-                          title: Row(
-                            children: [
-                              Text(todo.title),
-                            ],
-                          ),
+                          title: Text(todo.title),
                           trailing: SizedBox(
                             width: 40.0,
                             height: 40.0,
                             child: FilledButton(
                               style: FilledButton.styleFrom(
                                   padding: const EdgeInsets.all(8)),
-                              onPressed: () => deleteTodo(todo),
+                              onPressed: () => deleteTodo(index),
                               child: const Icon(Icons.clear),
                             ),
                           ),
